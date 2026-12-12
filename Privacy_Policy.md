@@ -16,8 +16,8 @@ Welcome to **Xonova: 3D Tic Tac Toe** ("Xonova", "the App", "we", "our", or "us"
 
 We built Xonova following strict **Privacy by Design** and **Data Minimization** principles:
 - **Local-First Gameplay:** Core game logic, AI decision-making, 3D rendering, and procedural sound effects execute locally on your device inside an isolated offline asset container (`https://appassets.androidplatform.net/index.html`).
-- **No Mandatory Account Registration:** You can launch and play every game mode immediately without creating an account, verifying an email address, or signing in through social logins.
-- **Transparent Cloud & Ad Integrations:** When your device is online, Xonova connects exclusively to our **Supabase** backend (for remote app configuration, optional AI leaderboard rankings, and pseudonymous session/abuse telemetry) and **Google AdMob** (to serve advertisements on Android).
+- **No Mandatory Account Registration or Nicknames:** You can launch and play every game mode immediately without creating an account, entering a custom nickname/name, verifying an email address, or signing in through social logins.
+- **Transparent Cloud & Ad Integrations:** When your device is online, Xonova connects exclusively to our **Supabase** backend (for remote app configuration, anonymous AI leaderboard rankings using auto-generated `Player #XXXX` tags, and pseudonymous session/abuse telemetry) and **Google AdMob** (to serve advertisements on Android).
 
 By downloading, installing, accessing, or playing **Xonova: 3D Tic Tac Toe**, you acknowledge the practices described in this Privacy Policy. If you do not agree with this Privacy Policy, please do not use the App and uninstall it from your device.
 
@@ -26,7 +26,7 @@ By downloading, installing, accessing, or playing **Xonova: 3D Tic Tac Toe**, yo
 ## 2. Information We Do NOT Collect
 
 Xonova does **not** ask for, collect, read, transmit, or sell:
-- Real names, physical mailing addresses, or government-issued identification numbers.
+- Real names, custom display names, nicknames, physical mailing addresses, or government-issued identification numbers.
 - Email addresses, phone numbers, account passwords, or social media login tokens (Google Sign-In, Facebook Login, etc.).
 - Payment details, credit/debit card numbers, bank accounts, or in-app purchase billing data (Xonova currently contains no in-app purchases).
 - Precise GPS or fine/coarse location coordinates (`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`).
@@ -48,7 +48,6 @@ To provide fast startup, offline resilience, sound persistence, and local stats 
 
 ### B. WebView / Browser Sandbox Storage (`localStorage`)
 - `neon-xo-sound-muted`: Stores your Sound Effects toggle (`true` / `false`).
-- `xonova_player_name_v1`: Stores your customizable leaderboard display nickname (defaults to an anonymous tag such as `Player #XXXX`, editable up to 24 characters).
 - `xonova_best_stats_v1`: Locally caches your cumulative AI score, highest win streak (`levelReached`), and AI win count (`starsCount`).
 - `xonova_bootstrap_cache_v1`: Locally caches remote app rules (`How to Play`, `Privacy Policy`, maintenance notices, and Play Store links) so help dialogs and settings remain accessible offline.
 - `xonova_device_id_v1`: Used only when playing via a standalone web browser to store a randomly generated UUID (`crypto.randomUUID()`). On Android, the native bridge supplies the pseudonymous Android identifier instead.
@@ -76,19 +75,19 @@ To maintain app stability, enforce version/maintenance gates, prevent automated 
 | `total_playtime_minutes` | Integer foreground minutes synced on app pause (only increments once >= 1 minute has elapsed) | Aggregate engagement telemetry. |
 | `ads_enabled`, `is_blocked`, `is_tester`, `status`, `last_active_at` | Remote status flags & UTC timestamp | Enables remote abuse blocking, test-mode toggling, and per-device ad disablement. |
 
-### B. Global AI Leaderboard (`public.app_leaderboard`)
-Leaderboard synchronization is triggered **after completing rounds against the AI** or when you **explicitly save your display nickname** in the Leaderboard modal:
+### B. Anonymous Global AI Leaderboard (`public.app_leaderboard`)
+Leaderboard synchronization is triggered **only after completing rounds against the AI**. Players **cannot enter custom names or nicknames** — every entry uses an automatically generated, non-identifying challenger tag (`Player #XXXX`):
 
 | Data Field | Content | Visibility |
 | :--- | :--- | :--- |
-| `device_id` | Pseudonymous device identifier | Internal unique conflict key; never displayed as your name unless using default tag `Player #XXXX`. |
-| `player_name` | User-chosen nickname (max 24 chars, default `Player #XXXX`) | **Publicly visible** to other players in the in-game Top 20 Global Leaderboard. |
-| `score` | Cumulative points earned from AI victories | **Publicly visible** in Top 20 rankings. |
-| `level_reached` | Highest win streak achieved | **Publicly visible** in Top 20 rankings. |
-| `stars_count` | Total AI rounds won | **Publicly visible** in Top 20 rankings. |
+| `device_id` | Pseudonymous device identifier | Internal unique conflict key; never exposed as personal info. |
+| `player_name` | System-generated anonymous tag (`Player #XXXX` from the last 4 characters of `device_id`) | Visible as an anonymous rank tag in the Top 20 Global Leaderboard. |
+| `score` | Cumulative points earned from AI victories | Visible in Top 20 rankings. |
+| `level_reached` | Highest win streak achieved | Visible in Top 20 rankings. |
+| `stars_count` | Total AI rounds won | Visible in Top 20 rankings. |
 | `updated_at` | UTC timestamp of last sync | Used strictly for tie-break ordering. |
 
-> **Important Public Display Notice:** Please **do not enter your real full name, email address, phone number, social media handle, or other personally identifiable information** as your Leaderboard `player_name`, because top scores and player nicknames are visible to other Xonova players viewing the Global Leaderboard.
+> **Zero Personal Name Collection:** Because Xonova does not provide any nickname input box or profile form, users cannot upload real names, emails, or personal identifiers to the Global Leaderboard.
 
 ### C. Read-Only Remote Configuration Tables
 On launch and foreground resume, the App fetches read-only configuration from `apps`, `app_ads_config`, `app_policies`, and `app_parameters` to check:
@@ -152,14 +151,13 @@ To help you verify how Xonova handles data in alignment with **Google Play's Dat
 
 | Data Category | Play Data Type | Collected / Processed | Shared with Third Parties | Purpose | Ephemeral / Deletion |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **App Activity** | Game scores, win streaks, rounds won, session count, foreground playtime minutes | Yes (Supabase) | No (first-party backend only; nicknames public on leaderboard) | App functionality (Leaderboard), Analytics, Fraud/Abuse prevention | Deletable upon email request to `allgames9e@gmail.com`. |
-| **App Activity** | Ad views, clicks & reward verification | Yes (via Google AdMob SDK) | Yes (Google LLC / Ad Partners) | Advertising or marketing, Fraud prevention | Managed per Google retention policies. |
-| **App Info & Performance** | Crash logs & ad SDK diagnostics | Yes (via Google AdMob SDK) | Yes (Google LLC) | Analytics, App stability & anti-fraud | Managed per Google retention policies. |
-| **Device or Other IDs** | Pseudonymous `device_id` (`ANDROID_ID` / UUID), device model | Yes (Supabase) | No | App functionality, Security, Analytics & Account/Access moderation | Deletable upon email request to `allgames9e@gmail.com`. |
-| **Device or Other IDs** | Google Advertising ID (AAID) | Yes (via Google AdMob SDK) | Yes (Google LLC / Ad Partners) | Advertising, Measurement, Frequency capping | User can reset/delete AAID anytime in Android Settings. |
+| **Location** | **Approximate location** (coarse IP-based region, never GPS) | Yes (via Google AdMob SDK) | Yes (Google LLC / Ad Partners) | Advertising or marketing, Analytics, Fraud prevention & security | Managed per Google retention policies. |
+| **App Activity** | **App interactions** & **Other actions** (ad views/clicks, launch/session count, foreground playtime, game scores, win streaks, AI wins) | Yes (Supabase & Google AdMob SDK) | Ad interactions shared with Google LLC; game stats stay first-party | App functionality, Analytics, Advertising, Fraud/Abuse prevention | Deletable upon email request to `allgames9e@gmail.com`. |
+| **App Info & Performance** | **Crash logs** & **Diagnostics** (SDK crash traces, launch/load latency, performance metrics) | Yes (via Google AdMob SDK) | Yes (Google LLC) | Analytics, App stability & anti-fraud | Managed per Google retention policies. |
+| **Device or Other IDs** | **Device or other IDs** (`device_id` via `ANDROID_ID`/UUID & Google Advertising ID / AAID) | Yes (Supabase & Google AdMob SDK) | AAID shared with Google LLC / Ad Partners; `device_id` first-party only | App functionality, Security, Analytics, Advertising & Moderation | Reset/delete AAID in Android Settings; delete `device_id` via `allgames9e@gmail.com`. |
 
 - **Encryption in Transit:** Yes — all network communications with Supabase (`*.supabase.co`) and Google AdMob use **HTTPS / TLS** encryption.
-- **Personal Financial, Health, Location (GPS), Messages, Photos/Audio/Files, Contacts:** Not collected.
+- **Personal Info (`0/9`), Financial, Health, Location (Precise GPS), Messages, Photos/Audio/Files, Contacts:** Not collected.
 
 ---
 
@@ -171,14 +169,14 @@ We apply multiple technical safeguards to protect your gameplay environment:
 3. **Strict Navigation Controls:** Any external URL (`http://`, `https://`, `mailto:`, `market:`) cannot remain inside the privileged game WebView and is routed externally via Android Intents.
 4. **Encrypted Transport:** Remote API requests to Supabase require HTTPS and pass scoped publishable API credentials strictly for public game-client operations (`apps`, `app_policies`, `app_ads_config`, `app_parameters`, `app_users`, `app_leaderboard`).
 
-While we follow industry-standard practices, no internet transmission or electronic storage system is 100% immune to risk. Please refrain from entering sensitive personal details anywhere in custom leaderboard nicknames.
+While we follow industry-standard practices, no internet transmission or electronic storage system is 100% immune to risk.
 
 ---
 
 ## 9. Data Retention
 
 - **Local Device Data (`localStorage` & `SharedPreferences`):** Remains stored on your device until you clear App Storage in Android Settings or uninstall the App.
-- **Supabase Leaderboard & Session Records (`app_users` & `app_leaderboard`):** Retained while Xonova operates so your leaderboard scores, best win streaks, and remote moderation preferences remain functional, or until you submit a deletion request to **[allgames9e@gmail.com](mailto:allgames9e@gmail.com)**.
+- **Supabase Leaderboard & Session Records (`app_users` & `app_leaderboard`):** Retained while Xonova operates so your anonymous leaderboard ranks, best win streaks, and remote moderation preferences remain functional, or until you submit a deletion request to **[allgames9e@gmail.com](mailto:allgames9e@gmail.com)**.
 - **Google AdMob Telemetry:** Retained and automatically aggregated/anonymized by Google LLC in accordance with Google's official ad-log retention policies.
 
 ---
@@ -187,10 +185,9 @@ While we follow industry-standard practices, no internet transmission or electro
 
 Xonova: 3D Tic Tac Toe is designed for general audiences and puzzle-strategy players.
 - We comply with applicable children's privacy standards, including the **U.S. Children's Online Privacy Protection Act (COPPA)** and **GDPR-K**.
-- We do **not** knowingly collect personal contact details (real names, emails, phone numbers, home addresses, photos, or precise locations) from children under the age of 13 (or the applicable age of digital consent in your country, such as 13–16 in the EEA/UK or under 18 without parental consent where required by local law such as India's DPDPA).
-- Xonova has **no voice chat, text chat, direct messaging, or photo sharing**.
-- We advise parents/guardians to encourage minors not to place real names or personal identifiers inside the optional **Leaderboard Name** input.
-- If you are a parent or legal guardian and believe your child has entered personal information into a leaderboard nickname or wish to have all device records erased, email **[allgames9e@gmail.com](mailto:allgames9e@gmail.com)** immediately and we will remove the record promptly.
+- We do **not** knowingly collect personal contact details (real names, nicknames, emails, phone numbers, home addresses, photos, or precise locations) from children under the age of 13 (or the applicable age of digital consent in your country, such as 13–16 in the EEA/UK or under 18 without parental consent where required by local law such as India's DPDPA).
+- Xonova has **no voice chat, text chat, direct messaging, photo sharing, or free-text nickname/profile inputs**.
+- If you are a parent or legal guardian and wish to have all pseudonymous device/leaderboard records associated with a device erased, email **[allgames9e@gmail.com](mailto:allgames9e@gmail.com)** immediately and we will remove the record promptly.
 
 ---
 
@@ -205,15 +202,11 @@ You remain in full control of your device data and advertising preferences:
 4. Choose **Delete advertising ID** (to remove your AAID entirely) or **Reset advertising ID** (to unlink prior ad history).
 5. You can also manage personalized ad settings directly at [https://adssettings.google.com](https://adssettings.google.com).
 
-### 2. Change or Anonymize Your Leaderboard Name
-1. Open Xonova and tap the **Trophy** icon on the Title Screen (or **Leaderboard** in Pause menu).
-2. Enter any non-identifying alias (e.g., `Player #1001`) and tap **Save**.
-
-### 3. Clear All Local App Data
+### 2. Clear All Local App Data
 - **On Android:** Open `Settings > Apps > Xonova > Storage & cache > Clear storage` (or uninstall Xonova).
 - **On Web Browser:** Clear site data / `localStorage` for the Xonova domain in your browser settings.
 
-### 4. Request Server-Side Data Access or Deletion (Supabase Records)
+### 3. Request Server-Side Data Access or Deletion (Supabase Records)
 Because Xonova does not use email accounts, we identify your server record using your pseudonymous **Device ID**:
 1. Open Xonova → tap **Settings** → scroll to the **Device ID** card → tap **Copy**.
 2. Email **[allgames9e@gmail.com](mailto:allgames9e@gmail.com)** with the subject line **`Xonova Data Deletion Request`** (or `Data Access Request`) and paste your copied **Device ID** (e.g., `android-...`).
